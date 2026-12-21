@@ -20,10 +20,13 @@ function clearOffers() {
   if (!state?.order && !state?.cart) specials = new Map();
 }
 
+const isVercel = Boolean(process.env.VERCEL);
 const port = Number(process.env.CAMPUS_PORT || 4210);
 const mode = process.env.FOOD_MODE || 'auto';
 if (!['auto', 'live', 'sample'].includes(mode)) throw Error('Expected FOOD_MODE=auto, live or sample');
-const origin = 'http://localhost:' + port;
+const origin = isVercel && process.env.VERCEL_URL
+  ? 'https://' + process.env.VERCEL_URL
+  : 'http://localhost:' + port;
 const config = loadConfig({
   ...process.env,
   FOOD_PROVIDER: 'live',
@@ -39,11 +42,16 @@ const remote = createRemoteMcpClient({ config, oauthManager: oauth });
 const app = express(),
   photo = 'private/hostel-menu.jpg';
 app.use((req, res, next) => {
+  const host = req.headers.host || '';
+  const allowedLocalHost = ['localhost:' + port, '127.0.0.1:' + port].includes(host);
+  const reqOrigin = req.headers.origin;
+  const sameOriginOk =
+    !reqOrigin ||
+    reqOrigin === 'http://' + host ||
+    (isVercel && reqOrigin === 'https://' + host);
   if (
-    !['localhost:' + port, '127.0.0.1:' + port].includes(req.headers.host) ||
-    (req.method === 'POST' &&
-      (!req.is('application/json') ||
-        (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host)))
+    (!isVercel && !allowedLocalHost) ||
+    (req.method === 'POST' && (!req.is('application/json') || !sameOriginOk))
   )
     return res.sendStatus(403);
   res.set({ 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Cache-Control': 'no-store' });
@@ -266,7 +274,9 @@ function tick() {
   if (minute >= 1160 && state.stage === 'travelling') advance();
 }
 tick();
-setInterval(tick, 15000).unref();
+if (!isVercel) {
+  setInterval(tick, 15000).unref();
+}
 const openWindow = () => !scheduled || (campusClock().minute >= 840 && campusClock().minute < 1110);
 app.get('/api/special', async (req, res) => {
   const session = sid(req, res);
@@ -470,16 +480,19 @@ if (process.argv.includes('--dev')) {
     appType: 'spa',
   });
   app.use(vite.middlewares);
-} else {
+} else if (!isVercel) {
   app.use(express.static('consumer/dist'));
   app.use((_, res) => res.sendFile('consumer/dist/index.html', { root: process.cwd() }));
 }
-const server = app.listen(port, '127.0.0.1', () => console.log('Mess+ · ' + origin + ' · ' + mode));
-server.on('error', () => {
-  console.error('Could not listen on ' + origin + '. Check CAMPUS_PORT.');
-  process.exit(1);
-});
-process.on('SIGINT', async () => {
-  await remote.close();
-  process.exit();
-});
+if (!isVercel) {
+  const server = app.listen(port, '127.0.0.1', () => console.log('Mess+ · ' + origin + ' · ' + mode));
+  server.on('error', () => {
+    console.error('Could not listen on ' + origin + '. Check CAMPUS_PORT.');
+    process.exit(1);
+  });
+  process.on('SIGINT', async () => {
+    await remote.close();
+    process.exit();
+  });
+}
+export default app;
