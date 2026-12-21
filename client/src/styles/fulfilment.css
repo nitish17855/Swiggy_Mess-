@@ -1,0 +1,50 @@
+.slip,.tracking,.collection {width:min(100%,540px);margin:2vh auto}
+.slip {padding:30px;border:1px solid var(--line);border-radius:16px}
+.slip .progress {padding-top:22px}
+.slip h2 {font-size:24px}
+.back {width:fit-content;min-height:44px;color:var(--deep)}
+.product,.ticket-lines {padding:20px 0;border-block:1px dashed #a4aba6}
+.product {gap:18px}
+.product img {width:22%;filter:drop-shadow(1px 4px 3px #56260630)}
+.product h2 {font-size:22px;margin-bottom:6px}
+.product p {font-size:15px}
+.ticket {width:min(100%,640px);border-top:7px solid var(--ink)}
+.ticket h1 {font-size:clamp(32px,4vw,52px)}
+.ticket-lines {display:grid;gap:16px}
+.ticket-lines b {text-align:right;max-width:66%}
+.role-grid {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions {display:grid;gap:10px}
+.route {display:flex;align-items:center;color:var(--deep);gap:12px;margin-top:28px}
+.route div {flex:1;position:relative;border-top:3px dashed var(--line)}
+.route.moving div {border-color:var(--orange)}
+.route .lucide-bike {position:absolute;top:-39px;left:0;transition:left .24s}
+.moving .lucide-bike {left:60%}
+.remaining {font-size:80px;color:var(--green)}
+input.code {display:block;width:100%;font-size:36px;text-align:center;letter-spacing:.25em;font-weight:800;margin-top:10px}
+.collection {text-align:center;display:grid;gap:14px;justify-items:center}
+.collection .kicker {color:var(--green)}
+.qr-frame {height:240px}
+.pickup-code-display {letter-spacing:.12em;font-size:clamp(44px,6vw,66px);line-height:1.15}
+.tracking {width:min(100%,780px)}
+.tracking .product img {width:86px}
+.journey {display:grid;grid-template-columns:repeat(3,1fr);list-style:none;padding:0}
+.journey li {display:flex;flex-direction:column;gap:8px;border-top:3px solid var(--line);padding:16px 5px;color:var(--muted)}
+.journey [aria-current] {color:var(--green);border-color:currentColor}
+.result {display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center}
+.result strong {font-size:24px}
+@media(max-width:800px) {
+ .slip,.tracking,.collection {margin:0 auto}
+ .slip {padding:18px;gap:16px}
+ .slip .product h2 {font-size:19px}
+ .product {gap:12px}
+ .result {display:flex;flex-direction:column;gap:24px}
+ .result figure {width:min(100%,300px)}
+ .result .stack {gap:15px;width:100%}
+ .collection h1 {font-size:27px}
+ .ticket-lines b {text-wrap:balance}
+ .journey {grid-template-columns:1fr;margin:0}
+ .journey li {border-top:0;border-left:3px solid var(--line);padding:12px 20px}
+ .journey li svg {display:none}
+ .slip .row {flex-wrap:wrap}
+ .slip .product {flex-wrap:nowrap}
+}

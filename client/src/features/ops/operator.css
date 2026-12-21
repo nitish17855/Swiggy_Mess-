@@ -1,0 +1,129 @@
+.ops-columns {display:grid;grid-template-columns:1fr 1fr;gap:8%;padding-top:30px}
+.ops-columns section {min-width:0;overflow-wrap:anywhere}
+.ledger,.event,.trace {padding:13px 0;border-bottom:1px solid var(--line)}
+.event {display:grid;grid-template-columns:85px 1fr;gap:14px}
+.trace {display:grid;grid-template-columns:18px 1fr auto 74px;align-items:center;gap:10px;padding:12px 0;font-size:15px}
+.trace small {text-align:right}
+.inspector summary {display:flex;gap:9px;align-items:center}
+.inspector summary span {margin-left:auto;font-size:13px;color:var(--muted)}
+.inspector summary:after {content:'+';font-size:18px;color:var(--deep)}
+.inspector[open] summary:after {content:'−'}
+.inspector .between {border-top:2px solid var(--ink);padding:15px 0 4px}
+.inspector>p,.impact p,.connection p {font-size:14px;margin-bottom:10px}
+.impact,.suggestion {border-left:3px solid var(--orange);padding-left:16px;margin:14px 0 18px}
+.impact p,.suggestion p {margin:5px 0}
+.connection button,.connection a {margin:10px 0}
+.target {display:flex;align-items:end;gap:12px}
+.target label {display:grid;gap:5px;font-size:14px;font-weight:700}
+.target select {font-size:15px;min-height:48px}
+.target button {flex:1;min-height:48px;font-size:16px}
+.kitchen-option[aria-pressed=true] {color:var(--green)}
+textarea {display:block;font:inherit;color:inherit;width:100%;border-radius:12px;padding:12px;margin-top:8px}
+.preview>.between {margin-top:-10px}
+.proposed {gap:13px}
+.proposed .dish h2 {overflow-wrap:anywhere}
+.proposed .dish>div {min-width:0}
+.proposed .veg {flex-shrink:0}
+.rationale summary {color:var(--deep);font-size:14px}
+.rationale p {font-size:14px}
+@media(max-width:1000px) {
+ .target {flex-wrap:wrap;gap:7px}
+ .target label,.target button {width:100%;flex:auto}
+ .trace {grid-template-columns:16px 1fr auto auto;gap:5px;font-size:13px}
+ .trace small {font-size:13px}
+ .preview>.between {margin-top:0}
+ .inspector .between {flex-wrap:wrap}
+}
+
+.planner {max-width:1000px;margin:auto}
+.planner-top {min-height:40px;margin-bottom:22px}
+.planner-top .location {font-size:15px}
+button.connect {background:#fff6ee;color:var(--deep);border-color:#fbcbae}
+.dinner {display:grid;grid-template-columns:1fr 43%;align-items:start;gap:7%}
+.dinner-copy {min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start;overflow-wrap:anywhere}
+.dinner-copy h1 {font-size:clamp(32px,3.5vw,50px);letter-spacing:-.055em}
+.dinner-copy .text {min-height:32px;justify-self:start;color:var(--deep);font-weight:800}
+.dinner-photo {display:grid;gap:10px;text-align:center}
+.dinner-photo .plate {left:0}
+.dinner-photo .stage {aspect-ratio:1.08;border-radius:24px}
+.steps {list-style:none;display:flex;align-items:center;gap:14px;margin:0 0 9px;padding:0}
+.steps li {display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px;font-weight:700}
+.steps li span {display:grid;place-items:center;border-radius:50%;width:24px;height:24px;background:#f1f2ee}
+.steps li[aria-current] {color:var(--deep)}
+.steps li[aria-current] span {background:var(--deep);color:white}
+.steps .done span {background:#e4f6eb;color:var(--green)}
+.meal-line {display:flex;align-items:center;justify-content:space-between;gap:18px;margin:-4px 0 6px}
+.meal-line p {color:var(--ink);font-size:17px;line-height:1.6}
+.meal-line button {flex-shrink:0}
+.side-choice {display:flex;align-items:center;position:relative;justify-content:space-between;gap:12px}
+.side-choice span {font-size:15px;font-weight:700}
+.side-choice select {appearance:none;font-weight:800;padding:10px 34px 10px 13px;cursor:pointer}
+.side-choice svg {position:absolute;right:10px;pointer-events:none}
+.dinner-copy .why {font-size:15px;margin:12px 0 7px}
+.under {font-size:14px;text-align:center;margin-top:-6px;color:var(--muted)}
+.dinner-copy .sample-link {justify-self:center;margin-top:-10px}
+.dinner-copy .choice-actions {display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dinner-copy .choice-actions .text {margin:0}
+.dinner-copy .choice-actions:empty {display:none}
+.dinner-copy .choice-actions .text:not(:hover) {color:var(--muted)}
+.dinner-copy .back-action {color:var(--muted);margin:-12px 0 -6px}
+.search {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.kitchen-option {width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:15px 4px;justify-content:space-between}
+.kitchen-option span {display:grid;gap:5px}
+.kitchen-option small {font-weight:600}
+.kitchen-option strong {font-size:19px}
+.kitchen-option:disabled {opacity:1;color:var(--muted)}
+.menu {margin-top:4px}
+.menu p {font-size:14px;margin-bottom:10px}
+.from {font-size:17px}
+.offer-line {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.offer-line b {font-size:31px;letter-spacing:-.04em}
+.offer-line small {font-weight:600;letter-spacing:normal}
+.offer-line p {font-size:14px;text-align:right}
+.dinner-copy details {border-top:1px solid var(--line)}
+.dinner-copy details+details {margin-top:-16px}
+.foot-tools {margin-top:28px}
+.batch-note {display:flex;align-items:center;gap:18px;font-size:14px;margin-bottom:12px}
+.batch-note a {color:var(--deep)}
+.inspector {border-block:1px solid var(--line)}
+.inspector summary {padding:16px 0}
+.inspector .between {border:0}
+.planner-links {display:flex;align-items:center;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--muted);margin:16px 0}
+.planner-links span {margin-right:auto}
+.planner-links button {min-height:30px}
+@media(max-width:900px){
+ .dinner {grid-template-columns:1fr 39%;gap:5%}
+ .meal-line {flex-wrap:wrap;gap:4px}
+}
+@media(max-width:800px){
+ .ops-columns {grid-template-columns:100%;gap:24px}
+ .planner-top {min-height:32px;gap:6px;margin-bottom:16px}
+ .planner-top .location {font-size:13px;gap:3px}
+ .planner-top button {font-size:13px;min-height:40px;padding:6px 9px;gap:4px}
+ .dinner {display:flex;flex-direction:column;gap:18px}
+ .dinner-copy {width:100%;gap:13px}
+ .dinner-photo {width:100%;order:-1}
+ .dinner-photo .stage {aspect-ratio:2;border-radius:16px}
+ .dinner-photo .plate {width:100%;top:-42%}
+ .dinner-photo .bowl {top:41%;right:9%;width:26%}
+ .steps {gap:12px;margin:0}
+ .steps li {font-size:13px;gap:4px}
+ .steps li span {width:21px;height:21px}
+ .side-choice {gap:6px}
+ .side-choice span,.side-choice select {font-size:14px}
+ .side-choice select {padding-left:8px;padding-right:26px}
+ .side-choice svg {right:6px}
+ .meal-line {margin:0;gap:3px}
+ .meal-line p {font-size:15px}
+ .dinner-copy .why {margin:9px 0 1px;font-size:14px}
+ .planner-links {gap:12px;font-size:13px}
+ .foot-tools {margin-top:20px}
+ .dinner-copy .back-action {margin:0}
+ .dinner:has(.kitchen-option) .dinner-photo {display:none}
+}
+@media(max-width:370px){
+ .planner-top:has(button) .location {max-width:150px}
+ .steps {gap:8px}
+ .trace {grid-template-columns:16px minmax(0,1fr) auto}
+ .trace small {grid-column:3}
+}

@@ -1,0 +1,59 @@
+.today {display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:24px;font-size:19px;letter-spacing:-.02em}
+.today div {display:flex;align-items:center;gap:18px}
+.kicker {font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:800}
+.economics {display:grid;grid-template-columns:minmax(0,1.92fr) minmax(0,1fr);column-gap:7%;grid-template-areas:"title amount" "chart breakdown" "controls breakdown" "controls calculation";margin-top:32px;position:relative}
+.economics::before {content:"";position:absolute;height:100%;border-left:1px solid var(--line);left:64.5%}
+.question {grid-area:title}
+.question h1 {margin:7px 0 9px;font-size:clamp(28px,2.9vw,39px)}
+.projection {grid-area:amount;display:flex;flex-direction:column;gap:5px;justify-content:center}
+.projection strong {font-size:clamp(44px,4.7vw,64px);letter-spacing:-.065em;line-height:1.1;overflow-wrap:anywhere}
+.curve {grid-area:chart;min-width:0;margin-top:28px}
+.keys {display:flex;flex-wrap:wrap;gap:6px 21px;font-size:14px;font-weight:700}
+.keys span:first-child {margin-right:auto}
+.keys .good::before, .keys em::before {content:"";display:inline-block;margin-right:7px;width:8px;height:8px;border:2px solid currentColor;border-radius:100%}
+.keys em::before {height:12px;width:0;border-radius:0;border:dashed 1px}
+.curve svg {display:block;margin:7px 0 0;fill:var(--muted);font-size:14px;touch-action:pan-y;cursor:ew-resize;user-select:none}
+.model-controls {grid-area:controls}
+.slider {display:flex;gap:10px;font-weight:800;align-items:center;margin:8px 0}
+.slider span {color:var(--deep);min-width:28px;font-size:21px}
+.projection .large-sum {font-size:clamp(24px,3vw,40px)}
+.slider input {flex:1;min-height:44px;accent-color:var(--deep);cursor:pointer}
+.presets,.assume {display:flex;gap:9px;align-items:end;flex-wrap:wrap}
+.presets [aria-pressed=true] {border-color:var(--deep);color:var(--deep)}
+.model-controls summary,.calculation {color:var(--ink);font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.model-controls summary {display:flex;align-items:center;gap:9px;width:fit-content;margin-top:6px}
+.assume label {display:grid;gap:5px;font-size:14px;font-weight:700;flex:1 1 130px;min-width:0}
+.assume input {width:100%;font-size:16px}
+.breakdown {grid-area:breakdown;align-self:start;margin-top:26px}
+.bar {display:flex;background:#f1f2f0;border-radius:4px;overflow:hidden;margin:10px 0 15px;height:15px}
+.bar i:nth-child(1),.breakdown dl div:nth-child(1) dt::before {background:#e85115}
+.bar i:nth-child(2),.breakdown dl div:nth-child(2) dt::before {background:#f2b72c}
+.bar i:nth-child(3),.breakdown dl div:nth-child(3) dt::before {background:#717b85}
+.bar i:nth-child(4),.breakdown dl div:nth-child(4):not(.loss) dt::before {background:var(--green)}
+.breakdown dl div {display:flex;justify-content:space-between;padding:6px 0}
+.breakdown dt::before {content:"";display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:10px}
+.breakdown .loss dt::before {background:#a82e0a}
+dd {font-weight:800}
+.decision {border-top:1px solid var(--line);padding-top:18px;margin-top:16px;color:var(--ink);font-size:19px;font-weight:700;letter-spacing:-.02em}
+.calculation {grid-area:calculation;justify-self:start;align-self:start}
+@media(max-width:1000px) {
+ .today div {display:grid;gap:4px}
+ .today {font-size:17px}
+ .presets button {font-size:14px;padding:8px}
+}
+@media(max-width:800px) {
+ .today {flex-direction:column;align-items:start;gap:4px;padding-bottom:14px;font-size:16px}
+ .economics {margin-top:17px;grid-template-columns:100%;grid-template-areas:"amount" "title" "chart" "controls" "breakdown" "calculation"}
+ .economics::before {display:none}
+ .question {margin-top:18px}
+ .question .kicker {display:none}
+ .projection::before {content:"Illustrative model";font-size:13px;letter-spacing:.07em;color:var(--muted);text-transform:uppercase;font-weight:800}
+ .question h1 {font-size:23px;margin:0 0 6px}
+ .question p {font-size:14px}
+ .keys {font-size:13px;gap:5px 10px}
+ .keys span:first-child {width:100%}
+ .curve {margin-top:16px}
+ .presets {gap:5px}
+ .presets button {flex:auto;padding:7px 3px;font-size:13px;letter-spacing:-.02em}
+ .breakdown {margin-top:18px}
+}

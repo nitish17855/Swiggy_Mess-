@@ -1,0 +1,37 @@
+# Local Mess+ configuration — NOT required for mock demo mode.
+# Copy to .env only when configuring staging or live Swiggy Food MCP later.
+# These variable names are local app conventions, not official Swiggy names.
+
+# Discovery source: mock | staging | live
+FOOD_PROVIDER=mock
+
+# Official Swiggy Food MCP endpoint (staging uses https://mcp-staging.swiggy.com/food)
+SWIGGY_MCP_URL=
+
+# Exact OAuth callback URI.
+# Development (Vite proxies /api to Express): http://localhost:5173/api/connect/swiggy/callback
+# Production build (Express serves directly): http://localhost:4174/api/connect/swiggy/callback
+# Leave blank for automatic localhost selection.
+SWIGGY_OAUTH_REDIRECT_URI=
+
+# Optional pre-registered OAuth client ID (leave blank if dynamic client registration is used)
+SWIGGY_CLIENT_ID=
+
+# Public NIT Jamshedpur campus reference, used only for remote discovery.
+# Custom campus pickup coordinates override the preset.
+SWIGGY_CAMPUS=nit-jamshedpur
+SWIGGY_LATITUDE=
+SWIGGY_LONGITUDE=
+
+# Explicit retail price unit contract for remote responses: unknown | rupees | paise
+# Keep "unknown" until verified against the actual staging/live MCP payload.
+SWIGGY_REMOTE_PRICE_UNIT=unknown
+
+# Upstream MCP request timeout in milliseconds
+SWIGGY_TIMEOUT_MS=8000
+
+# Express loopback port (Vite proxies /api here in dev; npm start serves app here)
+PORT=4174
+
+# Show private presenter/demo controls (set false to hide demo drawer)
+DEMO_CONTROLS=true

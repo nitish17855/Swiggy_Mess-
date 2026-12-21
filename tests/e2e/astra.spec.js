@@ -1,0 +1,192 @@
+import {writeFileSync} from 'node:fs';
+import {test,expect} from '@playwright/test';
+
+test.beforeEach(async ({request})=>{
+  await request.post('/api/demo/scene',{data:{scene:'one-more'}});
+});
+
+test('14 paid is conditional, quantity and payout never change the batch',async({page,request})=>{
+  const read=async()=>(await (await request.get('/api/state')).json()).data;
+  const before=await read();
+  await page.goto('/operator?tab=economics');
+  await expect(page.getByText('14 paid · 1 short of minimum')).toBeVisible();
+  await expect(page.getByText('At cutoff now → cancel and refund ₹826')).toBeVisible();
+  const slider=page.getByRole('slider');
+  const result=page.locator('.projection strong');
+  await expect(result).toHaveText('+₹30');
+  await slider.press('ArrowLeft');
+  await expect(result).toHaveText('+₹20');
+  await expect(page.getByText('Only if fulfilled · below policy minimum')).toBeVisible();
+  await slider.press('ArrowLeft');
+  await slider.press('ArrowLeft');
+  await expect(result).toHaveText('₹0');
+  await slider.press('End');
+  await expect(result).toHaveText('+₹80');
+  await page.getByText('Higher kitchen cost').click();
+  await expect(result).toHaveText('−₹45');
+  await expect(page.getByText('Break-even needs 24 portions. This batch holds 20.')).toBeVisible();
+  await slider.press('End');
+  await expect(result).toHaveText('−₹20');
+  await page.getByText('Edit assumptions').click();
+  for (const value of ['53','60']) {
+    await page.getByLabel('Kitchen payout (₹)').fill(value);
+    await expect(page.getByText('Break-even Unreachable')).toBeVisible();
+    expect(await page.locator('.curve svg').evaluate(el=>el.outerHTML)).not.toMatch(/NaN|Infinity/);
+  }
+  await page.getByLabel('Kitchen payout (₹)').fill('');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await page.getByText('Reset',{exact:true}).click();
+  await expect(result).toHaveText('+₹30');
+  expect(await read()).toEqual(before);
+});
+
+test('keyboard preview, preference, focus restoration and final spot',async({page,request})=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/student');
+  const mess=page.getByRole('button',{name:/Mess only/});
+  await mess.press('Enter');
+  await expect(page.locator('.bowl')).toHaveCSS('opacity','0');
+  await page.getByText('Keep my dinner · ₹0 extra').press('Enter');
+  await expect(page.getByText('Undo')).toBeVisible();
+  await page.reload();
+  await page.getByText('Undo').press('Enter');
+  await expect(page.locator('.bowl')).toHaveCSS('opacity','1');
+  const terms=page.getByRole('button',{name:'Terms & refunds'});
+  await terms.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(terms).toBeFocused();
+  await expect(page.locator('.marks .filled')).toHaveCount(14);
+  await request.post('/api/demo/scene',{data:{scene:'final-portion'}});
+  await expect(page.getByText('Minimum met · 1 spot left')).toBeVisible();
+  await page.getByText('Review add-on · ₹59').click();
+  await page.getByText('Simulate ₹59 payment').click();
+  await expect(page.getByText('You’re in')).toBeVisible();
+  await expect(page.getByText('Full · 20 of 20')).toBeVisible();
+  await expect(page.locator('.marks .filled')).toHaveCount(15);
+});
+
+test('local discovery, locked payments, no match, simulated outage and recovery',async({page,request})=>{
+  const external=[];
+  page.on('request',r=>{if(/^https?:/.test(r.url()) && new URL(r.url()).hostname!=='127.0.0.1') external.push(r.url());});
+  await page.goto('/operator');
+  await page.getByText('Find sample restaurants').click();
+  await expect(page.getByRole('button',{name:/Sunset Kitchen/})).toBeDisabled();
+  await page.getByRole('button',{name:/Campus Curry/}).click();
+  await page.getByText('Save draft').click();
+  await expect(page.getByText(/Draft saved/)).toBeVisible();
+  await expect(page.getByText('Publish to students')).toHaveCount(0);
+  await page.getByText('How we found it').click();
+  await expect(page.locator('.trace b').last()).toHaveText('search_menu');
+  const status=(await (await request.get('/api/food/status')).json()).data;
+  expect(status.transport).toBe('in-memory-mcp-sdk');
+  expect(status.inspectorLog.slice(0,3).map(e=>e.tool)).toEqual(['search_menu','get_restaurant_menu','search_restaurants']);
+  expect(await page.locator('body').innerText()).not.toMatch(/demo-k\d|sel-|latitude|longitude|bearer|access_token/i);
+  await page.getByText('Change restaurant',{exact:true}).click();
+  await page.getByRole('button',{name:/Tiffin Lane/}).click();
+  await expect(page.getByText(/No matching vegetarian/)).toBeVisible();
+  await request.post('/api/demo/scene',{data:{scene:'discovery-unavailable'}});
+  await page.reload();
+  await page.getByText('Find sample restaurants').click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await page.getByText('Restore discovery').click();
+  await page.getByText('Find sample restaurants').click();
+  await expect(page.getByRole('button',{name:/Campus Curry/})).toBeVisible();
+  const snap=(await (await request.get('/api/state')).json()).data;
+  expect(snap.batch.paidCount).toBe(14);
+  expect(snap.offer.kitchenPayoutPaise).toBe(4300);
+  expect(external).toEqual([]);
+});
+
+test('a changed mess plate drives the MCP selection, preview and published student meal',async({page,request})=>{
+  await request.post('/api/demo/scene',{data:{scene:'plan-dinner'}});
+  await page.setViewportSize({width:1366,height:800});
+  await page.goto('/operator');
+  await page.getByText('Edit menu').click();
+  await page.getByRole('textbox',{name:/Food names/}).fill('Rice, Chana masala, Roti');
+  await page.getByText('Save mess menu').click();
+  await expect(page.getByLabel('Complementary side')).toHaveValue('rajma masala');
+  await page.getByText('Find sample restaurants').click();
+  await page.getByRole('button',{name:/Tiffin Lane/}).click();
+  await expect(page.getByText('Publish to students')).toBeVisible();
+  await page.getByText('How we found it').click();
+  await expect(page.locator('.trace small')).toHaveText([/\d+ ms/,/\d+ ms/,/\d+ ms/]);
+  await expect(page.locator('.impact')).toContainText('Tiffin Lane → Rajma masala');
+  const capture=async name=>{
+    await page.evaluate(()=>document.fonts.ready);
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+    await page.screenshot({path:'.qa/mcp/'+name+'.png',fullPage:true,animations:'disabled'});
+  };
+  await capture('operator');
+  const status=(await (await request.get('/api/food/status')).json()).data;
+  expect(status.transport).toBe('in-memory-mcp-sdk');
+  const evidence=status.inspectorLog.map(({source,tool,ok,durationMs,resultCount})=>({source,tool,ok,durationMs,resultCount})).reverse();
+  writeFileSync('.qa/mcp/evidence.json',JSON.stringify(evidence,null,2));
+  await page.setViewportSize({width:390,height:844});
+  await capture('mobile');
+  await page.getByText('Publish to students').click();
+  await expect(page.locator('.impact')).toContainText('Published to Student');
+  await expect(page.locator('.impact')).toContainText('Tiffin Lane → Rajma masala');
+  await page.getByRole('button',{name:'Simulate 14 other residents joining'}).click();
+  await expect(page.getByText(/14 joined · Minimum/)).toBeVisible();
+  await page.getByText(/View as student/).click();
+  await expect(page.getByText('With rajma · ₹59')).toBeVisible();
+  await expect(page.getByText('Rajma masala',{exact:true})).toBeVisible();
+  await expect(page.getByText(/Tiffin Lane · Local/)).toBeVisible();
+  await expect(page.locator('img.bowl')).toHaveAttribute('src','/assets/rajma.webp');
+  await capture('student');
+});
+
+test('mobile receipts keep the plate visible through redemption and missed minimum',async({page})=>{
+  const external=[];
+  page.on('request',r=>{
+    const url=new URL(r.url());
+    if(url.protocol.startsWith('http') && url.hostname!=='127.0.0.1') external.push(url.hostname);
+  });
+  const tools=async(name)=>{
+    await page.getByRole('button',{name:'Demo tools'}).click();
+    await page.getByRole('dialog').getByRole('button',{name}).click();
+  };
+  const checkPlate=async(side)=>{
+    const plate=page.locator('.result .plate');
+    await expect(plate).toBeVisible();
+    expect((await plate.boundingBox()).width).toBeGreaterThan(200);
+    await expect(page.locator('.result .bowl')).toHaveCSS('opacity',side?'1':'0');
+  };
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/student');
+  await expect(page.getByText('Review add-on · ₹59')).toBeInViewport({ratio:1});
+  await page.getByText('Review add-on · ₹59').click();
+  await page.getByText('Simulate ₹59 payment').click();
+  await expect(page.locator('.marks .final')).toHaveCount(1);
+  await page.reload();
+  await expect(page.getByText('You made it 15')).toBeVisible();
+  await expect(page.locator('.marks .final')).toHaveCount(0);
+  await tools('Jump to 6:30 PM');
+  await tools('Kitchen');
+  await page.getByText('Start preparation').click();
+  await page.getByText('Mark 15 packed').click();
+  await page.getByText(/Go to Pickup/).click();
+  await page.getByText('Collect batch').click();
+  await page.getByText('Confirm handoff').click();
+  await tools('Student');
+  await expect(page.locator('.qr-frame img')).toBeVisible();
+  await tools('Pickup');
+  await page.getByText('Demo scan').click();
+  await page.getByText('Replay last scan').click();
+  await expect(page.getByRole('alert')).toContainText('Already collected');
+  await expect(page.getByText('1 collected · 14 remaining')).toBeVisible();
+  await tools('Student');
+  await checkPlate(true);
+  await tools(/Rehearse missed minimum/);
+  await page.getByText('Review add-on · ₹59').click();
+  await page.getByText('Simulate ₹59 payment').click();
+  await expect(page.getByText('You’re in')).toBeVisible();
+  await tools('Jump to 6:30 PM');
+  await expect(page.getByText('₹59 refund pending')).toBeVisible();
+  await tools('Finish simulated refunds');
+  await expect(page.getByText('₹59 refunded')).toBeVisible();
+  await checkPlate(false);
+  expect(external).toEqual([]);
+});
